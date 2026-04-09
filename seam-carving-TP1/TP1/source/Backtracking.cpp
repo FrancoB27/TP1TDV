@@ -73,7 +73,7 @@ double BackTracking(const vector<vector<double>>& energia, int fila, int col, ve
     double mejorCostoActual = infinito;
 
     // Explorar los 3 vecinos de la fila siguiente
-    int i = -1
+    int i = -1;
     while(i <= 1){
     
         int nextCol = col + i;

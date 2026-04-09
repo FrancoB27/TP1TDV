@@ -60,16 +60,16 @@ double minimo_energia(const vector<double>& v){
     }
 }
 
-// Función Auxiliar: 
-double encontrarSeamPD_aux(const vector<vector<double>>& energia, int fila, int columna, vector<vector<double>>& M) { // Creamos el memo utilizando el método de Top-Down
+// Función Auxiliar: Toma la columna actual y rellena los valores de energía de la celda actual y de sus vecinos en el Memo. Recorre los vecinos recursivamente.
+void encontrarSeamPD_aux(const vector<vector<double>>& energia, int fila, int columna, vector<vector<double>>& M) { // Creamos el memo utilizando el método de Top-Down
     int n = energia.size();     // n es cantidad de filas
     int m = energia[0].size();  // m es cantidad de columnas
     
     // Caso Base: llegamos a la última fila
     if(fila == n-1){
-        return M[fila][columna];
+        M[fila][columna];
     }else if(M[fila][columna] != -1){ 
-        return M[fila][columna];
+        M[fila][columna];
     }else{
 
         // Caso recursivo: probar los vecinos (a lo sumo 3) validos en la fila siguiente
@@ -82,15 +82,16 @@ double encontrarSeamPD_aux(const vector<vector<double>>& energia, int fila, int 
             int siguiente_columna = columna + columna_adyacente;
             // Si la siguiente columna (de la siguiente fila) a procesar se encuentra en un rango válido
             if(siguiente_columna >= 0 && siguiente_columna < m){
-                // Agregamos a vecinos_adyacentes los valores de energía de sus vecinos, que los obtuvimos en la recursión
-                vecinos_adyacentes.push_back(encontrarSeamPD_aux(energia, fila+1, siguiente_columna, M));
+            encontrarSeamPD_aux(energia, fila+1, siguiente_columna, M);
+            // Agregamos a vecinos_adyacentes los valores de energía de sus vecinos, que los obtuvimos en la recursión
+            vecinos_adyacentes.push_back(M[fila+1][siguiente_columna]));
             }
         }
        
         // Actualizamos la celda i,j del Memo como el valor guardado de la posición i,j en energía, más la mínima energía entre sus vecinos
         M[fila][columna] = energia[fila][columna] + minimo_energia(vecinos_adyacentes);
         
-        return M[fila][columna];
+        //return M[fila][columna];
     }
 }
 
@@ -156,17 +157,17 @@ vector<int> encontrarSeamPD(const vector<vector<double>>& energia){
     M.insert(M.end(), energia.back());
     
 
+    // Recorre las columnas de la primer fila para llenar el Memo por columna y recorrer así todas las caminos  
     for (int c = 0; c < m; c++) {
+        // Llama a la función encontrarSeamPD_aux que rellena la columna actual del Memo y todos los vecinos que son alcanzables desde esta columna
         encontrarSeamPD_aux(energia, 0, c, M);
     }
-    /*
-            
-    */
     
     // Inicializamos res, que es el vector que contiene los índices de las columnas con los mínimos valores de energía para cada fila
     vector<int> res;
     // Llamamos a la función reconstrucción_res, que agrega los índices a res
     reconstruccion_res(energia, M, res);
-    // Devolvemos res
+
+    // Devolvemos la solución final
     return res;
 }

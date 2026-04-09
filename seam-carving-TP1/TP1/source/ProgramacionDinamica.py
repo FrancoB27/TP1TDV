@@ -1,58 +1,78 @@
-import math
-
 def minimo_energia(v):
-    return min(v)
+    # Caso: tiene 2 elementos (vecinos)
+    if len(v) == 2:
+        return v[0] if v[0] < v[1] else v[1]
+    else:
+        # Caso: tiene 3 elementos (vecinos)
+        if v[0] <= v[1]:
+            return v[0] if v[0] <= v[2] else v[2]
+        else:
+            return v[1] if v[1] <= v[2] else v[2]
 
 
-def encontrar_seam_PD_aux(energia, fila, columna, M):
+def encontrar_seam_pd_aux(energia, fila, columna, M):
     n = len(energia)
     m = len(energia[0])
 
+    # Caso Base: llegamos a la última fila
     if fila == n - 1:
         return M[fila][columna]
-    if M[fila][columna] != -1:
+    elif M[fila][columna] != -1:
+        return M[fila][columna]
+    else:
+        # Caso recursivo: probar los vecinos válidos en la fila siguiente
+        vecinos_adyacentes = []
+
+        for columna_adyacente in range(-1, 2):
+            siguiente_columna = columna + columna_adyacente
+            if 0 <= siguiente_columna < m:
+                vecinos_adyacentes.append(
+                    encontrar_seam_pd_aux(energia, fila + 1, siguiente_columna, M)
+                )
+
+        M[fila][columna] = energia[fila][columna] + minimo_energia(vecinos_adyacentes)
         return M[fila][columna]
 
-    vecinos = []
-    for ady in [-1, 0, 1]:
-        siguiente_columna = columna + ady
-        if 0 <= siguiente_columna < m:
-            vecinos.append(encontrar_seam_PD_aux(energia, fila + 1, siguiente_columna, M))
 
-    M[fila][columna] = energia[fila][columna] + minimo_energia(vecinos)
-    return M[fila][columna]
-
-
-def reconstruccion_res(energia, M):
+def reconstruccion_res(energia, M, res):
     n = len(energia)
     m = len(energia[0])
 
-    # Buscar la columna con menor energia en la fila 0
-    indice = min(range(m), key=lambda j: M[0][j])
-    res = [indice]
+    # Buscamos la columna con menor energía en la primera fila del Memo
+    minima = M[0][0]
+    indice = 0
+    for j in range(1, m):
+        if minima > M[0][j]:
+            minima = M[0][j]
+            indice = j
 
+    res.append(indice)
+
+    # Recorremos el resto de filas
     for i in range(1, n):
-        mejor_valor = math.inf
+        mejor_valor = 1e8
         mejor_columna = -1
-        for ady in [-1, 0, 1]:
-            siguiente_columna = indice + ady
+        for columna_adyacente in range(-1, 2):
+            siguiente_columna = indice + columna_adyacente
             if 0 <= siguiente_columna < m and M[i][siguiente_columna] < mejor_valor:
                 mejor_valor = M[i][siguiente_columna]
                 mejor_columna = siguiente_columna
         indice = mejor_columna
         res.append(indice)
 
-    return res
 
-
-def encontrar_seam_PD(energia):
+def encontrar_seam_pd(energia):
     n = len(energia)
     m = len(energia[0])
 
-    # Inicializar memo con -1, excepto la ultima fila que tiene los valores de energia
-    M = [[-1] * m for _ in range(n - 1)] + [list(energia[n - 1])]
+    # Creamos el Memo: filas 0..n-2 inicializadas en -1, última fila = última fila de energía
+    M = [[-1.0] * m for _ in range(n - 1)]
+    M.append(energia[n - 1][:])  # copia de la última fila
 
+    # Rellenamos el Memo empezando desde cada columna de la primera fila
     for c in range(m):
-        encontrar_seam_PD_aux(energia, 0, c, M)
+        encontrar_seam_pd_aux(energia, 0, c, M)
 
-    return reconstruccion_res(energia, M)
+    res = []
+    reconstruccion_res(energia, M, res)
+    return res
